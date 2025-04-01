@@ -67,22 +67,33 @@ DNA Assembley will be the singular defining checkpoint.
 store the data? (You might not know that in advance, but pay attention to this as you
 work and manage your available space!)
 
-  Type of Data
-•	Sequencing Technologies:
-  o	DNA Sequencing: Illumina HiSeq 2000 (short-read, paired-end, 100 bp reads, 180 bp insert size).
-  o	RNA Sequencing (RNA-seq): Illumina HiSeq 2000 (short-read, paired-end, 100 bp reads).
-•	Data Type:
-  o	Metagenomics (DNA): Whole-genome shotgun sequencing of microbial communities.
-  o	Metatranscriptomics (RNA): mRNA sequencing (after rRNA depletion) to assess gene expression.
+#Type of Data
 
-  Biological Source
-•	Sample Type: Seawater from the northern Gulf of Mexico (nGOM) hypoxic zone.
-•	Collection Method:
-  o	10 liters of seawater per sample, pre-filtered through a 2.7 µm GF/D filter and concentrated on 0.22 µm Sterivex filters.
-  o	Filters were preserved in RNAlater and stored at -20°C until extraction.
-•	Sites Sampled:
-  o	Six stations (D1, D2, D3, E2, E2A, E4) representing hypoxic (low DO) and oxic (normal DO) conditions.
-  o	Samples collected near the oxygen minimum layer (bottom waters, 8–30 m depth).
+Sequencing Technologies:
+
+DNA Sequencing: Illumina HiSeq 2000 (short-read, paired-end, 100 bp reads, 180 bp insert size).
+
+RNA Sequencing (RNA-seq): Illumina HiSeq 2000 (short-read, paired-end, 100 bp reads).
+
+Data Type:
+
+Metagenomics (DNA): Whole-genome shotgun sequencing of microbial communities.
+
+Metatranscriptomics (RNA): mRNA sequencing (after rRNA depletion) to assess gene expression.
+
+Biological Source
+
+Sample Type: Seawater from the northern Gulf of Mexico (nGOM) hypoxic zone.
+
+Collection Method:
+
+10 liters of seawater per sample, pre-filtered through a 2.7 µm GF/D filter and concentrated on 0.22 µm Sterivex filters.
+
+Filters were preserved in RNAlater and stored at -20°C until extraction.
+
+Sites Sampled:
+- Six stations (D1, D2, D3, E2, E2A, E4) representing hypoxic (low DO) and oxic (normal DO) conditions.
+- Samples collected near the oxygen minimum layer (bottom waters, 8–30 m depth).
 
 - How will you organise your data? (see “Project Organization”)
 
@@ -98,15 +109,27 @@ about them, etc.
 fastqc raw_*.fastq.gz
 scythe -a adapters.fa raw_R1.fastq.gz > trimmed_R1.fq
 sickle pe -f trimmed_R1.fq -r trimmed_R2.fq -t sanger -o clean_R1.fq -p clean_R2.fq -q 30 -l 50
+
+- Reads Quality Control - Software: FastQC 15 min
+
 # Assembly
 idba_ud -r clean_*.fq -o assembly --mink 65 --maxk 105 --step 10
+
+- DNA assembly - Software: Megahit 6h
+
 # Binning
 bwa index assembly/scaffold.fa
 bwa mem assembly/scaffold.fa clean_R1.fq clean_R2.fq | samtools sort -o mapped.bam
 jgi_summarize_bam_contig_depths --outputDepth depth.txt mapped.bam
 metabat2 -i assembly/scaffold.fa -a depth.txt -o bins -t 16
+
+- Binning - Software: Metabat 30 min
+
 # QC
 checkm lineage_wf bins/ checkm_out/
+
+- Assembly evaluation - Software: CheckM/Quast 45 min - 2h
+
 # Phylogeny
 phylosift all --dir phylo bins/bin.1.fa
 raxmlHPC -s phylo/concatenated.aln -n tree -m PROTCATLG -p 12345
